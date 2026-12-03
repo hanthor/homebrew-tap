@@ -2,11 +2,11 @@ cask "visual-studio-code-linux" do
   arch arm: "arm64", intel: "x64"
   os linux: "linux"
 
-  version "1.140.0,07f806f999227108933c2e30515b26eecc1fda74"
-  sha256 arm:          "9609a7655c4bc2a101b343ff22aa91f6678b46d9565b914c0608bd7f2e577fa6",
-         intel:        "d32031e9e213d59532af3cf32fcb8b357a1cdd10417967b4f5b5ba30436dc0dc",
-         arm64_linux:  "9609a7655c4bc2a101b343ff22aa91f6678b46d9565b914c0608bd7f2e577fa6",
-         x86_64_linux: "d32031e9e213d59532af3cf32fcb8b357a1cdd10417967b4f5b5ba30436dc0dc"
+  version "1.149.0,fd90a6deb021003d28f232fd2199a70348aa3d28"
+  sha256 arm:          "0cf3edaa10f767a8454aef1edfb0c0c739ef5394da470210a71dff8d02fb210a",
+         intel:        "f1ded37104f5e121d475256593bf47de8863ad404237e8c7110d8edf54e19d46",
+         arm64_linux:  "0cf3edaa10f767a8454aef1edfb0c0c739ef5394da470210a71dff8d02fb210a",
+         x86_64_linux: "f1ded37104f5e121d475256593bf47de8863ad404237e8c7110d8edf54e19d46"
 
   url "https://update.code.visualstudio.com/commit:#{version.csv.second}/linux-#{arch}/stable"
   name "Microsoft Visual Studio Code"

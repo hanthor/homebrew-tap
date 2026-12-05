@@ -37,6 +37,12 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
+      - name: Audit casks (offline)
+        run: brew audit --cask --tap hanthor/tap
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*.py' -v
+
   test-bot:
     if: github.event_name == 'pull_request'
     strategy:

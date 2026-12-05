@@ -513,7 +513,7 @@ class LinuxMcpServer < Formula
       assert_match "LINUX_MCP_SSH_KEY_PATH: ~/.ssh/id_ed25519", contents
 
       # Second run: an existing config is reported and left untouched.
-      config.write "sentinel: true\n"
+      File.write(config, "sentinel: true\n")
       output = shell_output("#{bin}/goose-mcp-setup")
       assert_match "Config already exists at #{config}", output
       assert_equal "sentinel: true\n", config.read

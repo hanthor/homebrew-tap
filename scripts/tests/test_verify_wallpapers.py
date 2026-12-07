@@ -83,6 +83,18 @@ class ExtractPairsTest(unittest.TestCase):
     def test_lone_url_is_not_paired(self):
         self.assertEqual(self._extract(f'version "1"\nurl "{BASE}/a"\n'), [])
 
+    def test_non_adjacent_url_is_skipped(self):
+        pairs = self._extract(
+            f'version "1"\n'
+            f'url "{BASE}/first"\n'
+            f'url "{BASE}/second"\n'
+            f'sha256 "{SHA_A}"\n'
+        )
+        self.assertEqual(
+            pairs,
+            [("https://example.com/releases/download/v1/second", SHA_A)],
+        )
+
     def test_real_wallpaper_casks_parse(self):
         casks = sorted(verify.CASKS_DIR.glob(verify.DEFAULT_GLOB))
         self.assertTrue(casks)
@@ -108,6 +120,16 @@ class FetchAndVerifyTest(unittest.TestCase):
         with mock.patch.object(verify, "urlopen", return_value=self._fake_response(b"hello")):
             self.assertEqual(verify.fetch_sha256("https://x"), hashlib.sha256(b"hello").hexdigest())
 
+    def test_fetch_sha256_hashes_every_streamed_chunk(self):
+        response = mock.MagicMock()
+        response.read.side_effect = [b"hello ", b"world", b""]
+        response.__enter__.return_value = response
+        with mock.patch.object(verify, "urlopen", return_value=response):
+            self.assertEqual(
+                verify.fetch_sha256("https://x"),
+                hashlib.sha256(b"hello world").hexdigest(),
+            )
+
     def test_verify_cask_reports_mismatch(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "demo.rb"
@@ -128,6 +150,32 @@ class FetchAndVerifyTest(unittest.TestCase):
                 "builtins.print"
             ):
                 self.assertEqual(verify.verify_cask(path), [])
+
+
+class VerifyMainTest(unittest.TestCase):
+    def _run(self, *argv):
+        with mock.patch.object(sys, "argv", ["verify-wallpapers.py", *argv]), \
+             mock.patch.object(verify, "verify_cask", return_value=[]) as verify_cask, \
+             mock.patch("builtins.print"):
+            code = verify.main()
+        return code, [call.args[0] for call in verify_cask.call_args_list]
+
+    def test_explicit_paths_are_verified_in_order(self):
+        code, paths = self._run("Casks/a.rb", "Casks/b.rb")
+        self.assertEqual(code, 0)
+        self.assertEqual(paths, [Path("Casks/a.rb"), Path("Casks/b.rb")])
+
+    def test_default_glob_finds_real_wallpaper_casks(self):
+        code, paths = self._run()
+        self.assertEqual(code, 0)
+        self.assertEqual(paths, sorted(verify.CASKS_DIR.glob(verify.DEFAULT_GLOB)))
+        self.assertTrue(paths)
+
+    def test_failures_exit_one(self):
+        with mock.patch.object(sys, "argv", ["verify-wallpapers.py", "Casks/a.rb"]), \
+             mock.patch.object(verify, "verify_cask", return_value=["bad checksum"]), \
+             mock.patch("builtins.print"):
+            self.assertEqual(verify.main(), 1)
 
 
 if __name__ == "__main__":

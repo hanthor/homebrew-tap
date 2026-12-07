@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -266,6 +267,142 @@ class BumpAllTest(unittest.TestCase):
     def test_returns_true_when_all_succeed(self):
         with mock.patch.object(bump, "bump_cask"):
             self.assertTrue(bump.bump_all("2025-01-01"))
+
+
+class GetReleasesTest(unittest.TestCase):
+    """The release fetch is the only network path in the script, and the one
+    that carries the token used by the scheduled bump workflow."""
+
+    def setUp(self):
+        bump.get_releases.cache_clear()
+        self.addCleanup(bump.get_releases.cache_clear)
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("GITHUB_TOKEN", "GH_TOKEN")
+        }
+        patcher = mock.patch.dict(os.environ, env, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _fetch(self):
+        response = mock.MagicMock()
+        response.read.return_value = b'[{"tag_name": "demo-v1"}]'
+        response.__enter__.return_value = response
+        with mock.patch.object(bump, "urlopen", return_value=response) as urlopen:
+            releases = bump.get_releases()
+        call = urlopen.call_args
+        return releases, call.args[0], call.kwargs
+
+    def test_decodes_response_and_uses_api_url_with_timeout(self):
+        releases, request, kwargs = self._fetch()
+        self.assertEqual(releases, [{"tag_name": "demo-v1"}])
+        self.assertEqual(request.full_url, bump.GITHUB_API_URL)
+        self.assertEqual(kwargs["timeout"], 30)
+
+    def test_accept_header_is_always_sent(self):
+        _, request, _ = self._fetch()
+        self.assertEqual(request.get_header("Accept"), "application/vnd.github+json")
+
+    def test_no_token_sends_no_authorization_header(self):
+        _, request, _ = self._fetch()
+        self.assertIsNone(request.get_header("Authorization"))
+
+    def test_github_token_is_sent_as_bearer(self):
+        os.environ["GITHUB_TOKEN"] = "ghp-main"
+        _, request, _ = self._fetch()
+        self.assertEqual(request.get_header("Authorization"), "Bearer ghp-main")
+
+    def test_gh_token_is_the_fallback(self):
+        os.environ["GH_TOKEN"] = "ghp-fallback"
+        _, request, _ = self._fetch()
+        self.assertEqual(request.get_header("Authorization"), "Bearer ghp-fallback")
+
+    def test_github_token_takes_precedence_over_gh_token(self):
+        os.environ["GITHUB_TOKEN"] = "ghp-main"
+        os.environ["GH_TOKEN"] = "ghp-fallback"
+        _, request, _ = self._fetch()
+        self.assertEqual(request.get_header("Authorization"), "Bearer ghp-main")
+
+    def test_releases_are_cached(self):
+        response = mock.MagicMock()
+        response.read.return_value = b"[]"
+        response.__enter__.return_value = response
+        with mock.patch.object(bump, "urlopen", return_value=response) as urlopen:
+            first = bump.get_releases()
+            second = bump.get_releases()
+        self.assertIs(first, second)
+        self.assertEqual(urlopen.call_count, 1)
+
+
+class SetupLoggingTest(unittest.TestCase):
+    def test_default_level_is_info(self):
+        with mock.patch.object(bump.logging, "basicConfig") as basic_config:
+            bump.setup_logging()
+        self.assertEqual(basic_config.call_args.kwargs["level"], bump.logging.INFO)
+
+    def test_verbose_selects_debug(self):
+        with mock.patch.object(bump.logging, "basicConfig") as basic_config:
+            bump.setup_logging(True)
+        self.assertEqual(basic_config.call_args.kwargs["level"], bump.logging.DEBUG)
+
+
+class MainTest(unittest.TestCase):
+    def _run(self, *argv):
+        with mock.patch.object(sys, "argv", ["bump-wallpapers.py", *argv]), \
+             mock.patch.object(bump, "setup_logging") as setup_logging, \
+             mock.patch.object(bump, "bump_all", return_value=True) as bump_all, \
+             mock.patch.object(bump, "bump_cask") as bump_cask:
+            code = bump.main()
+        return code, setup_logging, bump_all, bump_cask
+
+    def test_no_args_bumps_all_casks(self):
+        code, _, bump_all, bump_cask = self._run()
+        self.assertEqual(code, 0)
+        bump_all.assert_called_once_with(None)
+        bump_cask.assert_not_called()
+
+    def test_bare_version_is_rejected_by_argparse(self):
+        # A version is only accepted after a cask name, because `cask` is a
+        # constrained positional and argparse tries it first.
+        with mock.patch.object(sys, "argv", ["bump-wallpapers.py", "2026-01-01"]), \
+             mock.patch.object(bump, "setup_logging"), \
+             mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as ctx:
+                bump.main()
+        self.assertEqual(ctx.exception.code, 2)
+
+    def test_named_cask_and_version_are_dispatched(self):
+        _, _, bump_all, bump_cask = self._run("bluefin-wallpapers", "2026-01-01")
+        bump_cask.assert_called_once_with(
+            bump.CASK_BY_NAME["bluefin-wallpapers"], "2026-01-01"
+        )
+        bump_all.assert_not_called()
+
+    def test_verbose_flag_reaches_setup_logging(self):
+        _, setup_logging, _, _ = self._run("-v")
+        setup_logging.assert_called_once_with(True)
+
+    def test_partial_failure_exits_one(self):
+        with mock.patch.object(sys, "argv", ["bump-wallpapers.py"]), \
+             mock.patch.object(bump, "setup_logging"), \
+             mock.patch.object(bump, "bump_all", return_value=False):
+            self.assertEqual(bump.main(), 1)
+
+    def test_bump_error_exits_one(self):
+        with mock.patch.object(sys, "argv", ["bump-wallpapers.py"]), \
+             mock.patch.object(bump, "setup_logging"), \
+             mock.patch.object(bump, "bump_all", side_effect=bump.BumpError("boom")):
+            with self.assertLogs(bump.logger, level="ERROR"):
+                self.assertEqual(bump.main(), 1)
+
+    def test_unknown_cask_is_rejected_by_argparse(self):
+        with mock.patch.object(sys, "argv", ["bump-wallpapers.py", "no-such-cask"]), \
+             mock.patch.object(bump, "setup_logging"), \
+             mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as ctx:
+                bump.main()
+        self.assertEqual(ctx.exception.code, 2)
 
 
 if __name__ == "__main__":

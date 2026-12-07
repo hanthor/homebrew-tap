@@ -91,6 +91,10 @@ If you are on KDE then [follow these instructions](https://github.com/renner0e/b
 - GUI apps, every effort to use flatpak should be exhausted, or are out of our control (eg. vscode)
 - General requests for common apps. We don't expect users to use this repo directly, the packages are there for us to automate in the background, ideall they never know this tap exists.
 
+## Maintaining the tap
+
+Contributors and maintainers: [docs/MAINTENANCE.md](docs/MAINTENANCE.md) explains how formula, cask and wallpaper updates move through CI, how to run `scripts/bump-wallpapers.py` and `scripts/verify-wallpapers.py`, how to triage a failed bump or check, and how to roll back a bad update.
+
 ## Activity
 
 ![Alt](https://repobeats.axiom.co/api/embed/c4eb0b1a3a2baeb3cdb87b3a463a98e21e78eafc.svg "Repobeats analytics image")

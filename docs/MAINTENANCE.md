@@ -17,7 +17,7 @@ This page describes how package updates move through `hanthor/homebrew-tap`, whi
 | Formula and cask bump | `Homebrew Bump` runs daily at 03:00 UTC or by manual dispatch | Homebrew checks the tap against `homebrew-core`, opens update pull requests, and creates an issue when an audit failure is reported. |
 | Wallpaper bump | `Bump Wallpaper Casks` runs daily at 03:30 and 15:30 UTC or by manual dispatch | `scripts/bump-wallpapers.py` updates configured wallpaper casks and opens a pull request only when `Casks/` changes. |
 | Wallpaper checksum verification | `Verify Wallpaper Cask Checksums` runs for wallpaper-cask or verifier changes, or by manual dispatch | Every URL/SHA-256 pair selected by the verifier is downloaded and compared. |
-| Tap CI | `brew test-bot` runs on pushes to `main` and pull requests | Tap syntax runs for every event; formula checks run on pull requests on Ubuntu 24.04 and macOS 15. |
+| Tap CI | `brew test-bot` runs on pushes to `main` and pull requests | The `syntax` job runs tap syntax, the offline cask audit, and the script unit tests for every event; formula checks run on pull requests on Ubuntu 24.04 and macOS 15. |
 | `linux-mcp-server` bottles | `Formula/linux-mcp-server.rb` changes on `main`, or by manual dispatch | macOS and Linux bottles are built, uploaded to a release, and merged back into the formula with bottle checksums. |
 
 Workflow definitions are the source of truth for triggers and permissions:
@@ -58,6 +58,14 @@ Use the full verifier when all upstream assets are available:
 ```shell
 python3 scripts/verify-wallpapers.py
 ```
+
+The script unit tests cover the bumper and verifier logic without network access. Run them from repository root after changing anything under `scripts/`:
+
+```shell
+python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+```
+
+CI runs the same command in the `syntax` job of `tests.yml`, alongside tap syntax and the offline cask audit (`brew audit --cask --tap hanthor/tap`).
 
 A network error, upstream 404, or missing release asset is a failed verification, not permission to guess a digest. Record the failing URL and leave that variant unchanged until the upstream artifact is available or the cask is deliberately corrected in a separate change.
 
@@ -119,7 +127,7 @@ Changes to `Formula/linux-mcp-server.rb` on `main` start `bottle-linux-mcp-serve
 | Check | Covers | Does not cover |
 | --- | --- | --- |
 | `scripts/verify-wallpapers.py` | Downloaded URL/SHA-256 pairs selected from wallpaper casks | Desktop integration, unavailable upstream assets, casks outside its filename glob |
-| `tests.yml` tap-syntax job | Homebrew tap syntax | Cask installation and runtime behavior |
+| `tests.yml` `syntax` job | Homebrew tap syntax, offline cask audit, and `scripts/tests` unit tests | Cask installation and runtime behavior |
 | `tests.yml` formula matrix | Formula checks on Ubuntu 24.04 and macOS 15 | Every Linux distribution, every architecture, and cask runtime behavior |
 | Bottle workflow | `linux-mcp-server` bottle build, release upload, and generated bottle entries | Other formulas and interactive desktop behavior |
 

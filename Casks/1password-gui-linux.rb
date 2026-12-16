@@ -7,11 +7,11 @@ cask "1password-gui-linux" do
     end
   os linux: "linux"
 
-  version "8.12.38"
-  sha256 arm:          "cb8b3667a0f51705e40a4e1e4ab83d440c57324cfab3f3bfacb713e40e63129d",
-         intel:        "8b9767276ad6795a8f1b79306aa8282f7d79617c7ca08beda7846ff79a1bb4f2",
-         arm64_linux:  "cb8b3667a0f51705e40a4e1e4ab83d440c57324cfab3f3bfacb713e40e63129d",
-         x86_64_linux: "8b9767276ad6795a8f1b79306aa8282f7d79617c7ca08beda7846ff79a1bb4f2"
+  version "8.12.50"
+  sha256 arm:          "95dc0cca19394233bb3bcae51e9081f1c7fec7c7998742da8acc829cae06e95c",
+         intel:        "d39d87831d254da417a82d490721df63ce6e61609c2cc56c99ca8c9eb714626f",
+         arm64_linux:  "95dc0cca19394233bb3bcae51e9081f1c7fec7c7998742da8acc829cae06e95c",
+         x86_64_linux: "d39d87831d254da417a82d490721df63ce6e61609c2cc56c99ca8c9eb714626f"
 
   url "https://downloads.1password.com/linux/tar/stable/#{arch}/1password-#{version}.#{arch_suffix}.tar.gz"
   name "1Password"

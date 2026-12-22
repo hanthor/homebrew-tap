@@ -1,96 +1,64 @@
-# Universal Blue Homebrew Tap
+# hanthor/tap (retired)
 
-This is a _staging area_ to test Linux casks builds of things we want. It is intended to show that homebrew casks on linux work great. This repository's metric of success is when the applications in here are deleted. This also ships artwork and OEM tools that are better managed in userspace than on an image.
+This Homebrew tap is retired. Its packages now come from two maintained taps.
+It started as a copy of
+[Universal Blue's tap](https://github.com/ublue-os/homebrew-tap) and had
+fallen behind it.
 
-Homebrew has asked us to run this as a tap as opposed to PRing these into individual projects, and that will take some work so in the meantime we can test.
+## If you use this tap
 
-### Experimental Tap
+`tap_migrations.json` tells Homebrew where each package went. Trust the new
+tap **before** you update. Homebrew 6 and later does not migrate a package to
+an untrusted tap.
 
-We have some in-progress, but not quite finished formulas and casks in an [experimental tap](https://github.com/ublue-os/experimental-tap). If you wish to experiment or provide feedback, check it out. Please send pull requests first, this is the production tap!
-
-## This is useful for
-
-IDEs like Jetbrains and VSCode. They don't run well out of flatpaks so we put them on their own images. This lets the user also opt-into vscode instead of having it on a -dx image even if you don't use it.
-
-```shell
-brew tap hanthor/tap
-brew trust hanthor/tap # Homebrew 6.0+ requires trusting non-official taps
-
-# Formulas
-brew install heic-to-dynamic-gnome-wallpaper
-
-# Casks
-brew install --cask visual-studio-code-linux
-brew install --cask vscodium-linux
-brew install --cask jetbrains-toolbox-linux
-brew install --cask lm-studio-linux
-brew install --cask 1password-gui-linux
-brew install --cask framework-tool
-brew install --cask antigravity-linux
-brew install --cask asusctl-linux
-brew install --cask rog-control-center-linux
-brew install --cask goose-linux
-brew install --cask tavern
-brew install --cask visual-studio-code-linux@insiders
-
-# Formulas
-brew install linux-mcp-server
-brew install pmbootstrap
-
-brew install --cask bluefin-wallpapers
-brew install --cask bluefin-wallpapers-extra
-brew install --cask aurora-wallpapers
-brew install --cask bazzite-wallpapers
-brew install --cask framework-wallpapers
+```sh
+brew tap ublue-os/tap && brew trust ublue-os/tap
+brew tap tuna-os/tap && brew trust tuna-os/tap   # only for Tavern
+brew update && brew upgrade
 ```
 
-## Includes
+If you updated first, Homebrew printed a "Not automatically tapping" warning
+for each package. Trust the tap as above, then run `brew reinstall <name>` for
+each one.
 
-### CLI
+When nothing from here is left in `brew list --full-name`, run
+`brew untap hanthor/tap`. Change any `hanthor/tap/<name>` in a Brewfile or
+script to the new name below.
 
-- heic-to-dynamic-gnome-wallpaper - Convert HEIC dynamic wallpapers to GNOME dynamic wallpapers
-- asusctl - cli for controlling Asus ROG laptops
-- linux-mcp-server - MCP server for Linux system administration and diagnostics
-- pmbootstrap - Sophisticated chroot / build / flash tool to develop and install postmarketOS
+## Where each package went
 
-### GUI
+| Package | Type | New location |
+| --- | --- | --- |
+| `1password-gui-linux` | cask | `ublue-os/tap/1password-gui-linux` |
+| `antigravity-linux` | cask | `ublue-os/tap/antigravity-linux` |
+| `asusctl-linux` | cask | `ublue-os/tap/asusctl-linux` |
+| `bazzite-wallpapers` | cask | `ublue-os/tap/bazzite-wallpapers` |
+| `bluefin-wallpapers` | cask | `ublue-os/tap/bluefin-wallpapers` |
+| `bluefin-wallpapers-extra` | cask | `ublue-os/tap/bluefin-wallpapers-extra` |
+| `framework-tool` | cask | `ublue-os/tap/framework-tool` |
+| `framework-wallpapers` | cask | `ublue-os/tap/framework-wallpapers` |
+| `goose-linux` | cask | `ublue-os/tap/goose-linux` |
+| `jetbrains-toolbox-linux` | cask | `ublue-os/tap/jetbrains-toolbox-linux` |
+| `lm-studio-linux` | cask | `ublue-os/tap/lm-studio-linux` |
+| `rog-control-center-linux` | cask | `ublue-os/tap/rog-control-center-linux` |
+| `visual-studio-code-linux` | cask | `ublue-os/tap/visual-studio-code-linux` |
+| `visual-studio-code-linux@insiders` | cask | `ublue-os/tap/visual-studio-code-linux@insiders` |
+| `vscodium-linux` | cask | `ublue-os/tap/vscodium-linux` |
+| `heic-to-dynamic-gnome-wallpaper` | formula | `ublue-os/tap/heic-to-dynamic-gnome-wallpaper` |
+| `linux-mcp-server` | formula | `ublue-os/tap/linux-mcp-server` |
+| `pmbootstrap` | formula | `ublue-os/tap/pmbootstrap` |
+| `tavern` | cask | [`tuna-os/tap/tavern`](https://github.com/tuna-os/homebrew-tap) |
+| `aurora-wallpapers` | cask | None. See below. |
 
-- 1Password - Password manager
-- JetBrains Toolbox - JetBrains tools manager
-- LM Studio - Local LLM discovery, download, and runtime
-- Visual Studio Code - Microsoft's code editor
-- Visual Studio Code Insiders - Insiders build of VS Code
-- VSCodium - Open-source build of VS Code
-- Framework System Tool - Hardware management for Framework laptops
-- rog control center - GUI frontend for asusctl (for Asus ROG etc laptops)
-- Goose - Open source, extensible AI agent that goes beyond code suggestions
-- Tavern - Modern Homebrew client built with Python and GTK 4
+`aurora-wallpapers` has no maintained tap: Universal Blue removed it from
+theirs. The cask stays here, marked as deprecated, and still installs the last
+artwork release (2026-04-23). It gets no updates, and Homebrew stops
+installing it on 2027-12-22.
 
-### Wallpapers
+On Linux, `ublue-os/tap/pmbootstrap` 3.13.0 pointed to a bottle that does not
+exist when this was written (2026-12-22). If the download fails with a 404, run
+`brew upgrade --build-from-source pmbootstrap`, or `brew install
+--build-from-source ublue-os/tap/pmbootstrap` for a new install.
 
-Metadata for GNOME is usually there.
-
-If you are on KDE then [follow these instructions](https://github.com/renner0e/bluefin-wallpapers-plasma).
-
-- Bluefin Wallpapers - Wallpapers for Bluefin
-- Bluefin Extra Wallpapers - Additional wallpapers for Bluefin
-- Aurora Wallpapers - Art made for Aurora
-- Bazzite Wallpapers - Wallpapers made for Bazzite
-- Framework Wallpapers
-
-## Scope
-
-- IDEs and other apps that aren't flatpak friendly
-- Crucial apps for Aurora, Bazzite, and Bluefin that are appimages that need to be converted
-- Command line tools for OEMs, framework, etc. so that we don't need to bake them into images
-- Anything that helps us delete code in justfiles and other scripts
-
-## Out of Scope
-
-- Browsers
-- GUI apps, every effort to use flatpak should be exhausted, or are out of our control (eg. vscode)
-- General requests for common apps. We don't expect users to use this repo directly, the packages are there for us to automate in the background, ideall they never know this tap exists.
-
-## Activity
-
-![Alt](https://repobeats.axiom.co/api/embed/c4eb0b1a3a2baeb3cdb87b3a463a98e21e78eafc.svg "Repobeats analytics image")
+`ublue-os/tap` is run by the Universal Blue project, not by this repository's
+owner. Report problems with a package to the tap that now holds it.

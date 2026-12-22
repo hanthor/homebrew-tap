@@ -7,11 +7,7 @@ cask "aurora-wallpapers" do
   desc "Wallpapers for Aurora"
   homepage "https://github.com/projectbluefin/artwork"
 
-  livecheck do
-    url "https://github.com/ublue-os/artwork.git"
-    regex(/aurora-v?(\d{4}-\d{2}-\d{2})/)
-    strategy :github_releases
-  end
+  deprecate! date: "2026-12-22", because: "is no longer maintained in this tap"
 
   preflight_steps do
     symlink ".", ".user-home", source_base: :home, overwrite: true

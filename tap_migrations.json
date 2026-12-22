@@ -1,0 +1,21 @@
+{
+  "1password-gui-linux": "ublue-os/tap",
+  "antigravity-linux": "ublue-os/tap",
+  "asusctl-linux": "ublue-os/tap",
+  "bazzite-wallpapers": "ublue-os/tap",
+  "bluefin-wallpapers": "ublue-os/tap",
+  "bluefin-wallpapers-extra": "ublue-os/tap",
+  "framework-tool": "ublue-os/tap",
+  "framework-wallpapers": "ublue-os/tap",
+  "goose-linux": "ublue-os/tap",
+  "heic-to-dynamic-gnome-wallpaper": "ublue-os/tap",
+  "jetbrains-toolbox-linux": "ublue-os/tap",
+  "linux-mcp-server": "ublue-os/tap",
+  "lm-studio-linux": "ublue-os/tap",
+  "pmbootstrap": "ublue-os/tap",
+  "rog-control-center-linux": "ublue-os/tap",
+  "tavern": "tuna-os/tap",
+  "visual-studio-code-linux": "ublue-os/tap",
+  "visual-studio-code-linux@insiders": "ublue-os/tap",
+  "vscodium-linux": "ublue-os/tap"
+}
